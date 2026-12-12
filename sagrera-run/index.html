@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d1117">
 <title>Sagrera Run · live tracker</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 
@@ -70,7 +70,9 @@
   <h3>Route</h3>
   <div class="row">
     <span>Passes / lap (km)</span>
-    <input id="passInput" value="1.0, 2.8, 4.0" inputmode="decimal" style="width:132px">
+    <input id="passInput" value="1.0, 2.8, 4.0" inputmode="text"
+           autocomplete="off" spellcheck="false" enterkeyhint="done"
+           placeholder="1.0, 2.8, 4.0" style="width:132px">
   </div>
   <div class="row">
     <span>Spectator point</span>
@@ -93,6 +95,6 @@
 <button id="btnClose" class="hidden">✕</button>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=18"></script>
+<script src="app.js?v=19"></script>
 </body>
 </html>

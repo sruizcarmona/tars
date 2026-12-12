@@ -37,11 +37,27 @@ const S = {
 };
 
 /* ── helpers ───────────────────────────────────────────────── */
+/** Tolerant pace parser. Phone keypads don't reliably offer ":", so accept
+    m:ss, m.ss, m,ss, m;ss, m-ss, "4 30", decimal minutes (4.5), a bare number
+    of minutes (4), or a bare 3–4 digit 430 / 500 read as mm:ss.
+    Returns seconds, or null if it can't make sense of it. */
+function parsePace(v) {
+  if (typeof v === 'number') return Math.round(v * 60);
+  const s = String(v).trim();
+  if (!s) return null;
+  let m = /^(\d{1,3})\s*[:.,;\-·'’|]\s*(\d{1,2})$/.exec(s);
+  if (m) return (+m[1]) * 60 + (+m[2]);
+  m = /^(\d{1,3})(\d{2})$/.exec(s);            // 430 -> 4:30, 500 -> 5:00
+  if (m) return (+m[1]) * 60 + (+m[2]);
+  m = /^(\d{1,3})$/.exec(s);                  // 4 -> 4:00
+  if (m) return (+m[1]) * 60;
+  const f = parseFloat(s.replace(',', '.'));
+  return isNaN(f) || f <= 0 ? null : Math.round(f * 60);   // 4.5 -> 4:30
+}
+
 function paceToSec(pace) {
-  if (typeof pace === 'number') return pace * 60;
-  const m = /^\s*(\d{1,2}):(\d{2})\s*$/.exec(String(pace));
-  if (!m) return 300;
-  return (+m[1]) * 60 + (+m[2]);
+  const sec = parsePace(pace);
+  return sec === null ? 300 : sec;             // fall back to 5:00/km
 }
 function secToPace(sec) {
   const m = Math.floor(sec / 60), s = Math.round(sec % 60);
@@ -335,16 +351,34 @@ function renderRunners() {
   $('#runnerList').innerHTML = S.runners.map((r, i) => `
     <div class="rrow" style="--c:${r.color}">
       <input class="rn" value="${esc(r.name)}" data-i="${i}" data-k="name">
-      <input class="rp" value="${esc(r.pace)}" data-i="${i}" data-k="pace" inputmode="numeric">
+      <input class="rp" value="${esc(r.pace)}" data-i="${i}" data-k="pace"
+             inputmode="decimal" enterkeyhint="done" autocomplete="off" spellcheck="false"
+             title="m:ss — or just 430 for 4:30">
       <input type="color" class="rc" value="${r.color}" data-i="${i}" data-k="color">
       <button class="rdel" data-del="${i}" title="remove">✕</button>
     </div>`).join('');
 
   $$('#runnerList input').forEach(inp => inp.addEventListener('input', e => {
-    const i = +e.target.dataset.i, k = e.target.dataset.k;
-    S.runners[i][k] = e.target.value;
-    if (k !== 'name') rebuild();
-    else { rebuildMarkers(); render(); }
+    const i = +e.target.dataset.i, k = e.target.dataset.k, v = e.target.value;
+    S.runners[i][k] = v;
+    // ⚠️ never call renderRunners() here — rebuilding #runnerList destroys the
+    // very input you're typing in, so focus jumps out after a single keystroke.
+    if (k === 'pace') e.target.classList.toggle('bad', parsePace(v) === null);
+    S.beeped = {};
+    rebuildMarkers();
+    render();
+    saveState();
+  }));
+  // once you leave the field, tidy it into canonical m:ss (430 -> 4:30)
+  $$('#runnerList .rp').forEach(inp => inp.addEventListener('change', e => {
+    const sec = parsePace(e.target.value);
+    if (sec === null) return;                  // leave bad input for you to fix
+    e.target.value = S.runners[+e.target.dataset.i].pace = secToPace(sec);
+    e.target.classList.remove('bad');
+    S.beeped = {};
+    rebuildMarkers();
+    render();
+    saveState();
   }));
   $$('#runnerList .rdel').forEach(b => b.addEventListener('click', e => {
     S.runners.splice(+e.target.dataset.del, 1);
@@ -472,8 +506,7 @@ function wire() {
   });
   $('#btnDetect').addEventListener('click', detectFromPin);
   $('#passInput').addEventListener('change', e => {
-    const list = e.target.value.split(',').map(x => parseFloat(x.trim()) * 1000)
-      .filter(x => !isNaN(x));
+    const list = parsePassList(e.target.value);
     if (!list.length) { updatePanelInfo(); return; }
     setPassMeters(list);
   });
@@ -499,6 +532,17 @@ function setSpectator(lat, lng) {
   drawSpot();
   updatePanelInfo();
   render();
+}
+
+/** "1.0, 2.8, 4.0" — but accept ; | / or spaces as separators too, because
+    phone keypads differ in which of those they actually give you. Returns metres. */
+function parsePassList(v) {
+  return String(v).replace(/[;|/]/g, ',')
+    .split(/,|\s+/)
+    .map(t => t.trim()).filter(Boolean)
+    .map(t => parseFloat(t.replace(',', '.')))
+    .filter(x => !isNaN(x) && x > 0)
+    .map(km => km * 1000);
 }
 
 function setPassMeters(list) {

@@ -26,6 +26,7 @@ const S = {
   speed: 1,
   sound: true,
   setSpotMode: false,
+  darkTiles: true,
   log: [],
   beeped: {},
   map: null, layer: null, markers: {}, specMarker: null,
@@ -106,10 +107,12 @@ function initMap() {
   S.map = L.map('map', { zoomControl: false, tap: true }).setView(
     [S.route.spectator.lat, S.route.spectator.lng], 15);
   L.control.zoom({ position: 'bottomright' }).addTo(S.map);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    maxZoom: 19, subdomains: 'abcd',
-    attribution: '&copy; OpenStreetMap &copy; CARTO'
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, subdomains: 'abc', crossOrigin: true,
+    attribution: '&copy; OpenStreetMap contributors'
   }).addTo(S.map);
+  document.body.classList.toggle('tiles-dark', S.darkTiles !== false);
+  $('#btnTiles').textContent = S.darkTiles !== false ? '🌙' : '☀️';
 
   S.layer = L.layerGroup().addTo(S.map);
   drawRoute();
@@ -318,7 +321,7 @@ function saveState() {
   try {
     localStorage.setItem(LS_KEY, JSON.stringify({
       startMs: S.startMs, running: S.running, pausedAt: S.pausedAt,
-      speed: S.speed, sound: S.sound, runners: S.runners, log: S.log.slice(0, 30)
+      speed: S.speed, sound: S.sound, darkTiles: S.darkTiles, runners: S.runners, log: S.log.slice(0, 30)
     }));
   } catch (e) {}
 }
@@ -345,7 +348,8 @@ async function boot() {
   S.runners = (saved && saved.runners && saved.runners.length) ? saved.runners : JSON.parse(JSON.stringify(DEFAULT_RUNNERS));
   if (saved) {
     S.startMs = saved.startMs; S.running = saved.running; S.pausedAt = saved.pausedAt;
-    S.speed = saved.speed || 1; S.sound = saved.sound !== false; S.log = saved.log || [];
+    S.speed = saved.speed || 1; S.sound = saved.sound !== false; S.darkTiles = saved.darkTiles !== false;
+    S.log = saved.log || [];
   }
 
   $('#routeName').textContent = data.name || 'Sagrera Run';
@@ -391,6 +395,12 @@ function wire() {
     $('#startHint').textContent = 'Reset. Ready for the gun.';
   });
   $('#speed').addEventListener('change', e => { S.speed = +e.target.value; saveState(); });
+  $('#btnTiles').addEventListener('click', () => {
+    S.darkTiles = S.darkTiles === false;
+    document.body.classList.toggle('tiles-dark', S.darkTiles);
+    $('#btnTiles').textContent = S.darkTiles ? '🌙' : '☀️';
+    saveState();
+  });
   $('#btnSound').addEventListener('click', () => {
     S.sound = !S.sound;
     $('#btnSound').classList.toggle('off', !S.sound);

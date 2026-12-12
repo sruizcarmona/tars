@@ -11,7 +11,14 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--txt);
   font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-#map { position: fixed; inset: 0; z-index: 0; }
+#map { position: fixed; inset: 0; z-index: 0; background: #0d1117; }
+
+/* OSM tiles are light — invert them so the dark UI still reads at night.
+   Only the tile pane is filtered, so markers/polylines keep their real colours. */
+body.tiles-dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(1.06) saturate(0.7);
+}
+body.tiles-dark .leaflet-container { background: #0d1117; }
 
 /* ── top bar ── */
 #topbar {
@@ -76,8 +83,9 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--txt);
 .mepin { font-size: 22px; transform: translate(-50%, -50%); filter: drop-shadow(0 2px 3px #000); }
 .passtick { transform: translate(-50%, -50%); }
 .passtick b {
-  display: block; font-size: 9px; font-weight: 700; color: #cdd9e5;
-  background: #0d1117cc; border: 1px solid #30363d; border-radius: 9px; padding: 1px 5px;
+  display: block; font-size: 10px; font-weight: 700; color: #ffd60a;
+  background: #0d1117e6; border: 1.5px solid #ffd60a; border-radius: 10px; padding: 1px 6px;
+  box-shadow: 0 1px 4px #000a;
 }
 
 /* ── panel ── */

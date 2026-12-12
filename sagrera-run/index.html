@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<title>Sagrera Run · live tracker</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="map"></div>
+
+<!-- ── top bar ─────────────────────────────────────────────── -->
+<header id="topbar">
+  <div class="brand">
+    <span class="dot"></span>
+    <span id="routeName">Sagrera Run</span>
+  </div>
+  <div class="clock">
+    <span id="raceClock">0:00</span>
+    <small id="raceState">ready</small>
+  </div>
+  <div class="tools">
+    <button id="btnSound" class="icon" title="beep on approach">🔔</button>
+    <button id="btnPanel" class="icon" title="settings">⚙️</button>
+  </div>
+</header>
+
+<!-- ── runner countdown cards ──────────────────────────────── -->
+<section id="cards"></section>
+
+<!-- ── settings drawer ─────────────────────────────────────── -->
+<div id="panel" class="hidden">
+  <h2>Race control</h2>
+
+  <label class="row">
+    <span>Gun time</span>
+    <input type="time" id="gunTime" step="1">
+  </label>
+
+  <div class="row">
+    <span>Start</span>
+    <div class="btns">
+      <button id="btnStart" class="primary">▶︎ Start</button>
+      <button id="btnPause">⏸</button>
+      <button id="btnReset">⟲</button>
+    </div>
+  </div>
+
+  <p class="hint" id="startHint">Start a lap when the gun goes off — or start late and we
+     back-date to the gun time.</p>
+
+  <label class="row">
+    <span>Fast-forward (testing)</span>
+    <select id="speed">
+      <option value="1">1× real time</option>
+      <option value="5">5×</option>
+      <option value="20">20×</option>
+      <option value="60">60×</option>
+    </select>
+  </label>
+
+  <h3>Runners</h3>
+  <div id="runnerList"></div>
+  <button id="btnAddRunner" class="ghost">+ add runner</button>
+
+  <h3>Route</h3>
+  <div class="row">
+    <span>Spectator point</span>
+    <code id="specCoords">—</code>
+  </div>
+  <div class="row">
+    <span>Passes / lap</span>
+    <code id="passInfo">—</code>
+  </div>
+  <div class="btns">
+    <button id="btnSetSpot">📍 Tap map to set my spot</button>
+    <button id="btnCopyCfg" class="ghost">copy config JSON</button>
+  </div>
+
+  <h3>Pass log</h3>
+  <ul id="log"><li class="muted">no passes yet</li></ul>
+</div>
+
+<button id="btnClose" class="hidden">✕</button>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

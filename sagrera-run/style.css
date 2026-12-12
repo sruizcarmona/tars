@@ -92,13 +92,15 @@ body.tiles-dark .leaflet-container { background: #0d1117; }
 .bubble .bp { font-size: 9px; font-weight: 500; color: #fff; background: #0d1117d9;
   padding: 0 5px; border-radius: 6px; font-style: normal; }
 .bubble.pacer .bl { border-radius: 20px; }
+
+/* fixed spectator-pass landmarks (1.0k, 2.8k …) reuse the same bubble markup */
+.bubble.pass { --c: #ffd60a; }
+.bubble.pass .dot { width: 9px; height: 9px; background: #ffd60a;
+  box-shadow: 0 0 0 2px #0d1117cc; }
+.bubble.pass .bl { font-size: 10px; color: #ffd60a; background: #0d1117e6;
+  border: 1.5px solid #ffd60a; border-radius: 10px; padding: 0 6px;
+  box-shadow: 0 1px 4px #000a; }
 .mepin { font-size: 22px; transform: translate(-50%, -50%); filter: drop-shadow(0 2px 3px #000); }
-.passtick { transform: translate(-50%, -50%); }
-.passtick b {
-  display: block; font-size: 10px; font-weight: 700; color: #ffd60a;
-  background: #0d1117e6; border: 1.5px solid #ffd60a; border-radius: 10px; padding: 1px 6px;
-  box-shadow: 0 1px 4px #000a;
-}
 
 /* ── panel ── */
 #panel {

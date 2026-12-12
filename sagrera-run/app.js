@@ -33,7 +33,7 @@ const S = {
   darkTiles: true,
   log: [],
   beeped: {},
-  map: null, layer: null, markers: {}, specMarker: null,
+  map: null, layer: null, markers: {}, passMarks: [], passLayer: null, specMarker: null,
 };
 
 /* ── helpers ───────────────────────────────────────────────── */
@@ -137,19 +137,41 @@ function drawRoute() {
   L.polyline(latlngs, { color: '#58a6ff', weight: 4, opacity: 0.95, lineCap: 'round' }).addTo(S.layer);
 }
 
-/** the "you'll see them here" markers, one per pass of the whole race */
+/** the "you'll see them here" landmarks, one per pass of the whole race */
 function redrawPassMarkers() {
   if (S.passLayer) S.passLayer.remove();
   S.passLayer = L.layerGroup().addTo(S.layer);
+  S.passMarks = [];
   allPasses().forEach(p => {
     const within = ((p.abs % S.route.lapMeters) + S.route.lapMeters) % S.route.lapMeters;
-    L.marker(pointAt(within), {
+    const ll = pointAt(within);
+    const m = L.marker(ll, {
       icon: L.divIcon({
-        className: '', iconSize: [34, 16], iconAnchor: [17, 8],
-        html: `<div class="passtick"><b>${(p.abs / 1000).toFixed(1)}k</b></div>`
+        className: '', iconSize: [0, 0], iconAnchor: [0, 0],
+        html: `<div class="bubble pass">
+                 <span class="dot"></span>
+                 <span class="lbl"><b class="bl">${(p.abs / 1000).toFixed(1)}k</b></span>
+               </div>`
       })
     }).addTo(S.passLayer)
      .bindTooltip(`${(p.abs / 1000).toFixed(1)} km &middot; lap ${p.lap}`, { direction: 'top' });
+    S.passMarks.push({ m, ll });
+  });
+}
+
+/** Fan labels apart vertically so nothing ever hides behind anything else.
+    items: [{ el, p:{x,y}, base, step, hx, hy }] — el gets `--dy` set. */
+function spread(items) {
+  const placed = [];
+  items.forEach(it => {
+    let dy = it.base, guard = 0;
+    while (guard++ < 14 && placed.some(q =>
+      Math.abs(q.x - it.p.x) < it.hx &&
+      Math.abs((q.y - q.dy) - (it.p.y - dy)) < it.hy)) {
+      dy += it.step;
+    }
+    placed.push({ x: it.p.x, y: it.p.y, dy });
+    it.el.style.setProperty('--dy', dy + 'px');
   });
 }
 
@@ -210,9 +232,14 @@ function render() {
   rows.sort((a, b) => (a.st.next ? a.st.next.abs - a.st.dist : 1e9)
                     - (b.st.next ? b.st.next.abs - b.st.dist : 1e9));
 
-  // map bubbles — positions first, then a simple stack pass so nothing hides
+  // ── map labels: landmarks first, then runners; one pass so nothing hides ──
   ensureMarkers();
-  const placed = [];
+  const pItems = [], rItems = [];
+  S.passMarks.forEach(({ m, ll }) => {
+    const bub = m.getElement() && m.getElement().firstElementChild;
+    if (bub) pItems.push({ el: bub, p: S.map.latLngToLayerPoint(ll),
+                           base: 10, step: 19, hx: 44, hy: 17 });
+  });
   rows.forEach(({ r }) => {
     const st = runnerState(r, el);
     const lap = Math.min(Math.floor(st.dist / S.route.lapMeters), S.route.laps - 1);
@@ -220,18 +247,11 @@ function render() {
     const ll = pointAt(within);
     const m = S.markers[r.id];
     m.setLatLng(ll);
-
-    // raise this bubble until it clears the ones already placed
-    const p = S.map.latLngToLayerPoint(ll);
-    let dy = 8, guard = 0;
-    while (guard++ < 9 && placed.some(q => Math.abs(q.x - p.x) < 58 && Math.abs((q.y - q.dy) - (p.y - dy)) < 24)) {
-      dy += 26;
-    }
-    placed.push({ x: p.x, y: p.y, dy });
-
     const bub = m.getElement() && m.getElement().firstElementChild;
-    if (bub) bub.style.setProperty('--dy', dy + 'px');
+    if (bub) rItems.push({ el: bub, p: S.map.latLngToLayerPoint(ll),
+                           base: 9, step: 36, hx: 62, hy: 32 });
   });
+  spread(pItems.concat(rItems));
 
   // cards
   const host = $('#cards');

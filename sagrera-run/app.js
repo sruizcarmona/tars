@@ -267,13 +267,15 @@ function render() {
       return `<div class="card done" style="--c:${r.color}">
         <div class="nm">${esc(r.name)}</div>
         <div class="big">✓</div>
-        <div class="sub">finished ${(st.total / 1000).toFixed(1)} km</div>
+        <div class="runkm">${(st.total / 1000).toFixed(1)} km run</div>
+        <div class="sub">finished</div>
       </div>`;
     }
     const close = st.eta <= 45;
     const km = st.next.abs - st.dist;
     return `<div class="card ${close ? 'now' : ''}" style="--c:${r.color}">
       <div class="nm">${esc(r.name)}${r.pacer ? ' <em>pacer</em>' : ''}</div>
+      <div class="runkm">${(st.dist / 1000).toFixed(1)} km run</div>
       <div class="big">${fmtClock(st.eta)}</div>
       <div class="sub">in ${fmtDist(km)} · ${st.next.lap === 1 ? 'lap 1' : 'lap 2'}</div>
       <div class="meter"><i style="width:${(st.gapFrac * 100).toFixed(1)}%"></i></div>

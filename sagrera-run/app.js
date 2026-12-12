@@ -59,6 +59,14 @@ function paceToSec(pace) {
   const sec = parsePace(pace);
   return sec === null ? 300 : sec;             // fall back to 5:00/km
 }
+/** Wall-clock time a runner should cross the line (race-clock if we haven't
+    started yet). Sim time is compressed by S.speed, so undo that too. */
+function finishClock(sec) {
+  if (!S.startMs) return fmtClock(sec);
+  const d = new Date(S.startMs + sec * 1000 / (S.speed || 1));
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+
 function secToPace(sec) {
   const m = Math.floor(sec / 60), s = Math.round(sec % 60);
   return m + ':' + String(s).padStart(2, '0');
@@ -242,11 +250,18 @@ function runnerState(r, el) {
   const before = passes.filter(p => p.abs <= dist);
   const prev = before.length ? before[before.length - 1].abs : 0;   // 0 = the gun
   const eta = next ? (next.abs - dist) / 1000 * spk : Infinity;     // s to next pass
+  const toFinish = (total - dist) / 1000 * spk;                     // s to the line
   const sinceLast = (dist - prev) / 1000 * spk;                     // s since last pass
-  // 0 right after they pass us, 1 as they arrive at the next one
-  const gapFrac = next ? Math.min(1, Math.max(0, (dist - prev) / (next.abs - prev))) : 1;
-  return { dist, finished, next, eta, prev, gapFrac, sinceLast,
-           passedCount: before.length, spk, total };
+  // Past the final sighting (9.0 km here) they're still running to the line —
+  // we just can't see them any more. NOT the same as finished.
+  const racing = !finished && !next;
+  // bar: 0 the moment they pass us, 1 at the next sighting — or at the finish
+  const goal = next ? next.abs : total;
+  const gapFrac = Math.min(1, Math.max(0, (dist - prev) / (goal - prev)));
+  // sort: soonest sighting first, then whoever is closest to the line, finishers last
+  const key = finished ? 1e12 : next ? (next.abs - dist) : 1e9 + (total - dist);
+  return { dist, finished, racing, next, eta, toFinish, prev, gapFrac, sinceLast,
+           passedCount: before.length, spk, total, key };
 }
 
 /* ── render ────────────────────────────────────────────────── */
@@ -257,8 +272,7 @@ function render() {
     : (S.running ? `${S.speed}×` : 'paused');
 
   const rows = S.runners.map(r => ({ r, st: runnerState(r, el) }));
-  rows.sort((a, b) => (a.st.next ? a.st.next.abs - a.st.dist : 1e9)
-                    - (b.st.next ? b.st.next.abs - b.st.dist : 1e9));
+  rows.sort((a, b) => a.st.key - b.st.key);
 
   // ── map labels: fan runner chips apart so nothing hides ──
   ensureMarkers();
@@ -279,12 +293,23 @@ function render() {
   // cards
   const host = $('#cards');
   host.innerHTML = rows.map(({ r, st }) => {
-    if (st.next === null) {
+    if (st.finished) {
       return `<div class="card done" style="--c:${r.color}">
         <div class="nm">${esc(r.name)}</div>
-        <div class="big">✓</div>
         <div class="runkm">${(st.total / 1000).toFixed(1)} km run</div>
+        <div class="big">✓</div>
         <div class="sub">finished</div>
+      </div>`;
+    }
+    if (st.racing) {
+      // out of sight but still on the course — no countdown, just how far is left
+      return `<div class="card racing" style="--c:${r.color}">
+        <div class="nm">${esc(r.name)}${r.pacer ? ' <em>pacer</em>' : ''}</div>
+        <div class="runkm">${(st.dist / 1000).toFixed(1)} km run</div>
+        <div class="big">${((st.total - st.dist) / 1000).toFixed(1)} km</div>
+        <div class="sub">to the finish</div>
+        <div class="meter"><i style="width:${(st.gapFrac * 100).toFixed(1)}%"></i></div>
+        <div class="since"><span>${fmtClock(st.sinceLast)} ago</span><b>finish ${finishClock(st.total / 1000 * st.spk)}</b></div>
       </div>`;
     }
     const close = st.eta <= 45;

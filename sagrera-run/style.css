@@ -60,8 +60,11 @@ body.tiles-dark .leaflet-container { background: #0d1117; }
 .card .nm em { font-style: normal; color: var(--muted); font-weight: 500; font-size: 10px; }
 .card .big { font-size: 27px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.12; }
 .card .sub { font-size: 11px; color: var(--muted); white-space: nowrap; }
-.card .meter { height: 3px; background: #ffffff14; border-radius: 3px; margin-top: 7px; overflow: hidden; }
-.card .meter i { display: block; height: 100%; background: var(--c); transition: width .2s linear; }
+.card .meter { height: 4px; background: #ffffff1f; border-radius: 4px; margin-top: 8px; overflow: hidden; }
+.card .meter i { display: block; height: 100%; background: var(--c); border-radius: 4px; transition: width .25s linear; }
+.card .since { display: flex; justify-content: space-between; gap: 6px; margin-top: 4px;
+  font-size: 9.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.card .since b { font-weight: 700; color: var(--c); }
 .card.now { border-color: var(--c); box-shadow: 0 0 0 1px var(--c), 0 0 22px -4px var(--c); animation: conduct .6s infinite alternate; }
 @keyframes conduct { from { opacity: 1 } to { opacity: .66 } }
 .card.now .big { color: var(--c); }
@@ -69,9 +72,10 @@ body.tiles-dark .leaflet-container { background: #0d1117; }
 .card.muted { color: var(--muted); }
 
 /* ── map bubbles ──
-   .dot sits exactly on the runner's position; .lbl is the name chip, raised above
-   it by --dy px. render() grows --dy for runners that would overlap, so you can
-   always see every bubble (they all start on the same spot at 0:00). */
+   .dot sits exactly on the runner's position; .lbl is the name chip, placed to
+   the RIGHT of the dot and joined to it by a short arrow. --dy only nudges a
+   label up/down when it would otherwise collide with another one (e.g. all four
+   on the gun line at 0:00). */
 .bubble { position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: none; }
 .bubble .dot {
   position: absolute; left: 0; top: 0; width: 12px; height: 12px; border-radius: 50%;
@@ -80,9 +84,18 @@ body.tiles-dark .leaflet-container { background: #0d1117; }
 }
 .bubble .lbl {
   position: absolute; left: 0; top: 0;
-  transform: translate(-50%, calc(-100% - var(--dy, 8px)));
-  display: flex; flex-direction: column; align-items: center; gap: 1px;
-  transition: transform .12s linear;
+  transform: translate(var(--dx, 21px), calc(-50% + var(--dy, 0px)));
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  transition: transform .07s linear;
+}
+.bubble .lbl::before {            /* connector line */
+  content: ''; position: absolute; left: -14px; top: 50%; width: 11px; height: 2px;
+  background: var(--c); opacity: .9; transform: translateY(-50%);
+}
+.bubble .lbl::after {             /* arrow head, pointing back at the dot */
+  content: ''; position: absolute; left: -1px; top: 50%;
+  border: 5px solid transparent; border-right-color: var(--c);
+  transform: translate(-100%, -50%);
 }
 .bubble .bl {
   font-size: 11px; font-weight: 800; color: #000; background: var(--c);
@@ -93,14 +106,6 @@ body.tiles-dark .leaflet-container { background: #0d1117; }
   padding: 0 5px; border-radius: 6px; font-style: normal; }
 .bubble.pacer .bl { border-radius: 20px; }
 
-/* fixed spectator-pass landmarks (1.0k, 2.8k …) reuse the same bubble markup */
-.bubble.pass { --c: #ffd60a; }
-.bubble.pass .dot { width: 9px; height: 9px; background: #ffd60a;
-  box-shadow: 0 0 0 2px #0d1117cc; }
-.bubble.pass .bl { font-size: 10px; color: #ffd60a; background: #0d1117e6;
-  border: 1.5px solid #ffd60a; border-radius: 10px; padding: 0 6px;
-  box-shadow: 0 1px 4px #000a; }
-.mepin { font-size: 22px; transform: translate(-50%, -50%); filter: drop-shadow(0 2px 3px #000); }
 
 /* ── panel ── */
 #panel {

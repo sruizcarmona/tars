@@ -33,7 +33,7 @@ const S = {
   darkTiles: true,
   log: [],
   beeped: {},
-  map: null, layer: null, markers: {}, passMarks: [], passLayer: null, specMarker: null,
+  map: null, layer: null, markers: {}, spotLayer: null,
 };
 
 /* ── helpers ───────────────────────────────────────────────── */
@@ -108,8 +108,7 @@ function setStart(ms) {
 
 /* ── map ───────────────────────────────────────────────────── */
 function initMap() {
-  S.map = L.map('map', { zoomControl: false, tap: true }).setView(
-    [S.route.spectator.lat, S.route.spectator.lng], 15);
+  S.map = L.map('map', { zoomControl: false, tap: true });
   L.control.zoom({ position: 'bottomright' }).addTo(S.map);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19, subdomains: 'abc', crossOrigin: true,
@@ -120,8 +119,8 @@ function initMap() {
 
   S.layer = L.layerGroup().addTo(S.map);
   drawRoute();
-  drawSpectator();
-  redrawPassMarkers();
+  drawSpot();
+  S.map.fitBounds(L.latLngBounds(S.route.points), { paddingTopLeft: [24, 80], paddingBottomRight: [24, 150] });
   S.map.on('click', e => {
     if (!S.setSpotMode) return;
     setSpectator(e.latlng.lat, e.latlng.lng);
@@ -137,53 +136,36 @@ function drawRoute() {
   L.polyline(latlngs, { color: '#58a6ff', weight: 4, opacity: 0.95, lineCap: 'round' }).addTo(S.layer);
 }
 
-/** the "you'll see them here" landmarks, one per pass of the whole race */
-function redrawPassMarkers() {
-  if (S.passLayer) S.passLayer.remove();
-  S.passLayer = L.layerGroup().addTo(S.layer);
-  S.passMarks = [];
-  allPasses().forEach(p => {
-    const within = ((p.abs % S.route.lapMeters) + S.route.lapMeters) % S.route.lapMeters;
-    const ll = pointAt(within);
-    const m = L.marker(ll, {
-      icon: L.divIcon({
-        className: '', iconSize: [0, 0], iconAnchor: [0, 0],
-        html: `<div class="bubble pass">
-                 <span class="dot"></span>
-                 <span class="lbl"><b class="bl">${(p.abs / 1000).toFixed(1)}k</b></span>
-               </div>`
-      })
-    }).addTo(S.passLayer)
-     .bindTooltip(`${(p.abs / 1000).toFixed(1)} km &middot; lap ${p.lap}`, { direction: 'top' });
-    S.passMarks.push({ m, ll });
-  });
+/** Purely visual: a 30 m ring around where you're standing.
+    It does NOT drive the countdowns — those come from passMeters. */
+function drawSpot() {
+  if (!S.spotLayer) S.spotLayer = L.layerGroup().addTo(S.layer);
+  S.spotLayer.clearLayers();
+  const sp = S.route.spectator;
+  L.circle([sp.lat, sp.lng], {
+    radius: 30, color: '#ff453a', weight: 2, opacity: 0.95,
+    fillColor: '#ff453a', fillOpacity: 0.2, dashArray: '5 4'
+  }).addTo(S.spotLayer).bindTooltip('your spot · 30 m', { direction: 'top' });
 }
 
-/** Fan labels apart vertically so nothing ever hides behind anything else.
-    items: [{ el, p:{x,y}, base, step, hx, hy }] — el gets `--dy` set. */
+/** Place each runner's label to the RIGHT of its dot, connected by a small arrow.
+    Labels are only nudged up/down (from the dot's line) when they'd actually
+    collide — e.g. all four on the gun line at 0:00. items: [{el,p,w,h,step}] */
 function spread(items) {
   const placed = [];
   items.forEach(it => {
-    let dy = it.base, guard = 0;
-    while (guard++ < 14 && placed.some(q =>
-      Math.abs(q.x - it.p.x) < it.hx &&
-      Math.abs((q.y - q.dy) - (it.p.y - dy)) < it.hy)) {
-      dy += it.step;
+    const cands = [0];
+    for (let k = 1; k <= 8; k++) { cands.push(k * it.step); cands.push(-k * it.step); }
+    let dy = cands[cands.length - 1];
+    for (const c of cands) {
+      const clash = placed.some(q =>
+        Math.abs(q.p.x - it.p.x) < it.w &&
+        Math.abs((q.p.y + q.dy) - (it.p.y + c)) < it.h);
+      if (!clash) { dy = c; break; }
     }
-    placed.push({ x: it.p.x, y: it.p.y, dy });
+    placed.push({ p: it.p, dy });
     it.el.style.setProperty('--dy', dy + 'px');
   });
-}
-
-function drawSpectator() {
-  const sp = S.route.spectator;
-  if (S.specMarker) S.layer.removeLayer(S.specMarker);
-  S.specMarker = L.marker([sp.lat, sp.lng], {
-    icon: L.divIcon({
-      className: '', iconSize: [30, 30], iconAnchor: [15, 15],
-      html: '<div class="mepin">📍</div>'
-    })
-  }).addTo(S.layer).bindTooltip('you are here', { direction: 'top', offset: [0, -14] });
 }
 
 /* ── runner bubbles ────────────────────────────────────────── */
@@ -213,13 +195,18 @@ function ensureMarkers() {
 function runnerState(r, el) {
   const total = S.route.totalMeters;
   const spk = paceToSec(r.pace);
-  const dist = el / spk * 1000;               // metres covered
-  const finished = dist >= total;
+  const dist = Math.min(el / spk * 1000, total);   // metres covered
+  const finished = el / spk * 1000 >= total;
   const passes = allPasses();
   const next = passes.find(p => p.abs > dist) || null;
-  const passedCount = passes.filter(p => p.abs <= dist).length;
-  const eta = next ? (next.abs - dist) / 1000 * spk : Infinity;   // seconds
-  return { dist: Math.min(dist, total), finished, next, eta, passedCount, spk, total };
+  const before = passes.filter(p => p.abs <= dist);
+  const prev = before.length ? before[before.length - 1].abs : 0;   // 0 = the gun
+  const eta = next ? (next.abs - dist) / 1000 * spk : Infinity;     // s to next pass
+  const sinceLast = (dist - prev) / 1000 * spk;                     // s since last pass
+  // 0 right after they pass us, 1 as they arrive at the next one
+  const gapFrac = next ? Math.min(1, Math.max(0, (dist - prev) / (next.abs - prev))) : 1;
+  return { dist, finished, next, eta, prev, gapFrac, sinceLast,
+           passedCount: before.length, spk, total };
 }
 
 /* ── render ────────────────────────────────────────────────── */
@@ -233,14 +220,9 @@ function render() {
   rows.sort((a, b) => (a.st.next ? a.st.next.abs - a.st.dist : 1e9)
                     - (b.st.next ? b.st.next.abs - b.st.dist : 1e9));
 
-  // ── map labels: landmarks first, then runners; one pass so nothing hides ──
+  // ── map labels: fan runner chips apart so nothing hides ──
   ensureMarkers();
-  const pItems = [], rItems = [];
-  S.passMarks.forEach(({ m, ll }) => {
-    const bub = m.getElement() && m.getElement().firstElementChild;
-    if (bub) pItems.push({ el: bub, p: S.map.latLngToLayerPoint(ll),
-                           base: 10, step: 19, hx: 44, hy: 17 });
-  });
+  const rItems = [];
   rows.forEach(({ r }) => {
     const st = runnerState(r, el);
     const lap = Math.min(Math.floor(st.dist / S.route.lapMeters), S.route.laps - 1);
@@ -250,9 +232,9 @@ function render() {
     m.setLatLng(ll);
     const bub = m.getElement() && m.getElement().firstElementChild;
     if (bub) rItems.push({ el: bub, p: S.map.latLngToLayerPoint(ll),
-                           base: 9, step: 36, hx: 62, hy: 32 });
+                           w: 84, h: 38, step: 38 });
   });
-  spread(pItems.concat(rItems));
+  spread(rItems);
 
   // cards
   const host = $('#cards');
@@ -270,7 +252,8 @@ function render() {
       <div class="nm">${esc(r.name)}${r.pacer ? ' <em>pacer</em>' : ''}</div>
       <div class="big">${fmtClock(st.eta)}</div>
       <div class="sub">in ${fmtDist(km)} · ${st.next.lap === 1 ? 'lap 1' : 'lap 2'}</div>
-      <div class="meter"><i style="width:${Math.max(2, 100 - Math.min(100, st.eta / 8))}%"></i></div>
+      <div class="meter"><i style="width:${(st.gapFrac * 100).toFixed(1)}%"></i></div>
+      <div class="since"><span>${fmtClock(st.sinceLast)} ago</span><b>${fmtClock(st.sinceLast + st.eta)} gap</b></div>
     </div>`;
   }).join('') || '<div class="card muted">no runners</div>';
 
@@ -487,7 +470,7 @@ function setSpectator(lat, lng) {
   // The pin is cosmetic: the countdowns come from passMeters, which you control
   // (= what you can actually see from where you stand, not a geometry guess).
   S.route.spectator = { lat, lng };
-  drawSpectator();
+  drawSpot();
   updatePanelInfo();
   render();
 }
@@ -495,7 +478,6 @@ function setSpectator(lat, lng) {
 function setPassMeters(list) {
   const lm = S.route.lapMeters;
   S.route.passMeters = list.filter(x => x > 0 && x < lm).sort((a, b) => a - b);
-  redrawPassMarkers();
   S.beeped = {};
   updatePanelInfo();
   render();

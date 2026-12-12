@@ -10,11 +10,15 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 const LS_KEY = 'sagrera-run/state/v1';
 
+let uidN = 0;
+/** stable unique id — markers and beeps are keyed on this, so it MUST exist */
+const uid = () => 'r' + (++uidN) + Math.random().toString(36).slice(2, 6);
+
 const DEFAULT_RUNNERS = [
-  { name: 'Carlos', pace: '3:45', color: '#ff453a' },
-  { name: 'Rosa',   pace: '5:00', color: '#30d158' },
-  { name: 'Alba',   pace: '5:10', color: '#0a84ff' },
-  { name: 'Pacer',  pace: '4:30', color: '#ffd60a', pacer: true },
+  { id: 'carlos', name: 'Carlos', pace: '3:45', color: '#ff453a' },
+  { id: 'rosa',   name: 'Rosa',   pace: '5:00', color: '#30d158' },
+  { id: 'alba',   name: 'Alba',   pace: '5:10', color: '#0a84ff' },
+  { id: 'pacer',  name: 'Pacer',  pace: '4:30', color: '#ffd60a', pacer: true },
 ];
 
 const S = {
@@ -163,17 +167,18 @@ function drawSpectator() {
 /* ── runner bubbles ────────────────────────────────────────── */
 function runnerIcon(r) {
   return L.divIcon({
-    className: '',
-    iconSize: [10, 10], iconAnchor: [5, 5],
+    className: '', iconSize: [0, 0], iconAnchor: [0, 0],
     html: `<div class="bubble ${r.pacer ? 'pacer' : ''}" style="--c:${r.color}">
-             <span class="bl">${esc(r.name)}</span>
-             <span class="bp">${esc(r.pace)}</span>
+             <span class="dot"></span>
+             <span class="lbl"><b class="bl">${esc(r.name)}</b><i class="bp">${esc(r.pace)}</i></span>
            </div>`
   });
 }
 
 function ensureMarkers() {
+  // keyed on r.id — with no unique id every runner collapses onto ONE marker
   S.runners.forEach(r => {
+    if (!r.id) r.id = uid();
     if (S.markers[r.id]) return;
     const m = L.marker(pointAt(0), { icon: runnerIcon(r), zIndexOffset: 500 }).addTo(S.map);
     m.on('click', () => openPanel());
@@ -205,13 +210,27 @@ function render() {
   rows.sort((a, b) => (a.st.next ? a.st.next.abs - a.st.dist : 1e9)
                     - (b.st.next ? b.st.next.abs - b.st.dist : 1e9));
 
-  // map bubbles
+  // map bubbles — positions first, then a simple stack pass so nothing hides
   ensureMarkers();
-  S.runners.forEach(r => {
+  const placed = [];
+  rows.forEach(({ r }) => {
     const st = runnerState(r, el);
     const lap = Math.min(Math.floor(st.dist / S.route.lapMeters), S.route.laps - 1);
     const within = st.finished ? S.route.lapMeters : st.dist - lap * S.route.lapMeters;
-    S.markers[r.id].setLatLng(pointAt(within));
+    const ll = pointAt(within);
+    const m = S.markers[r.id];
+    m.setLatLng(ll);
+
+    // raise this bubble until it clears the ones already placed
+    const p = S.map.latLngToLayerPoint(ll);
+    let dy = 8, guard = 0;
+    while (guard++ < 9 && placed.some(q => Math.abs(q.x - p.x) < 58 && Math.abs((q.y - q.dy) - (p.y - dy)) < 24)) {
+      dy += 26;
+    }
+    placed.push({ x: p.x, y: p.y, dy });
+
+    const bub = m.getElement() && m.getElement().firstElementChild;
+    if (bub) bub.style.setProperty('--dy', dy + 'px');
   });
 
   // cards
@@ -346,6 +365,7 @@ async function boot() {
 
   const saved = loadState();
   S.runners = (saved && saved.runners && saved.runners.length) ? saved.runners : JSON.parse(JSON.stringify(DEFAULT_RUNNERS));
+  S.runners.forEach(r => { if (!r.id) r.id = uid(); });
   if (saved) {
     S.startMs = saved.startMs; S.running = saved.running; S.pausedAt = saved.pausedAt;
     S.speed = saved.speed || 1; S.sound = saved.sound !== false; S.darkTiles = saved.darkTiles !== false;
@@ -409,7 +429,7 @@ function wire() {
   $('#btnPanel').addEventListener('click', openPanel);
   $('#btnClose').addEventListener('click', closePanel);
   $('#btnAddRunner').addEventListener('click', () => {
-    S.runners.push({ name: 'Runner ' + (S.runners.length + 1), pace: '5:00', color: '#bf5af2' });
+    S.runners.push({ id: uid(), name: 'Runner ' + (S.runners.length + 1), pace: '5:00', color: '#bf5af2' });
     rebuild();
   });
   $('#btnSetSpot').addEventListener('click', () => {

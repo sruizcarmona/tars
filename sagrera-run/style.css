@@ -68,17 +68,29 @@ body.tiles-dark .leaflet-container { background: #0d1117; }
 .card.done { opacity: .75; }
 .card.muted { color: var(--muted); }
 
-/* ── map bubbles ── */
-.bubble {
-  position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
+/* ── map bubbles ──
+   .dot sits exactly on the runner's position; .lbl is the name chip, raised above
+   it by --dy px. render() grows --dy for runners that would overlap, so you can
+   always see every bubble (they all start on the same spot at 0:00). */
+.bubble { position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: none; }
+.bubble .dot {
+  position: absolute; left: 0; top: 0; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--c); transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 2.5px #0d1117cc, 0 0 10px -1px var(--c);
+}
+.bubble .lbl {
+  position: absolute; left: 0; top: 0;
+  transform: translate(-50%, calc(-100% - var(--dy, 8px)));
   display: flex; flex-direction: column; align-items: center; gap: 1px;
-  white-space: nowrap; pointer-events: none;
+  transition: transform .12s linear;
 }
 .bubble .bl {
   font-size: 11px; font-weight: 800; color: #000; background: var(--c);
-  padding: 2px 7px; border-radius: 9px; box-shadow: 0 2px 53px #000a, 0 0 0 2px #0d1117cc;
+  padding: 2px 8px; border-radius: 9px;
+  box-shadow: 0 2px 5px #000a, 0 0 0 2px #0d1117cc;
 }
-.bubble .bp { font-size: 9px; color: #fff; background: #0d1117d9; padding: 0 5px; border-radius: 6px; }
+.bubble .bp { font-size: 9px; font-weight: 500; color: #fff; background: #0d1117d9;
+  padding: 0 5px; border-radius: 6px; font-style: normal; }
 .bubble.pacer .bl { border-radius: 20px; }
 .mepin { font-size: 22px; transform: translate(-50%, -50%); filter: drop-shadow(0 2px 3px #000); }
 .passtick { transform: translate(-50%, -50%); }

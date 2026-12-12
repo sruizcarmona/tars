@@ -114,6 +114,7 @@ function initMap() {
   S.layer = L.layerGroup().addTo(S.map);
   drawRoute();
   drawSpectator();
+  redrawPassMarkers();
   S.map.on('click', e => {
     if (!S.setSpotMode) return;
     setSpectator(e.latlng.lat, e.latlng.lng);
@@ -127,18 +128,21 @@ function drawRoute() {
   const latlngs = S.route.points;
   L.polyline(latlngs, { color: '#1f6feb', weight: 10, opacity: 0.18, lineCap: 'round' }).addTo(S.layer);
   L.polyline(latlngs, { color: '#58a6ff', weight: 4, opacity: 0.95, lineCap: 'round' }).addTo(S.layer);
+}
 
-  // pass markers (where runners come past us), labelled with race km
+/** the "you'll see them here" markers, one per pass of the whole race */
+function redrawPassMarkers() {
+  if (S.passLayer) S.passLayer.remove();
+  S.passLayer = L.layerGroup().addTo(S.layer);
   allPasses().forEach(p => {
-    const within = ((p.abs % S.route.lapMeters) + S.route.lapMeters) % S.route.lapMeters ||
-                   (p.abs > 0 ? S.route.lapMeters : 0);
+    const within = ((p.abs % S.route.lapMeters) + S.route.lapMeters) % S.route.lapMeters;
     L.marker(pointAt(within), {
-      interactive: true,
       icon: L.divIcon({
-        className: '', iconSize: [24, 16], iconAnchor: [12, 8],
+        className: '', iconSize: [34, 16], iconAnchor: [17, 8],
         html: `<div class="passtick"><b>${(p.abs / 1000).toFixed(1)}k</b></div>`
       })
-    }).addTo(S.layer).bindTooltip(`pass ${p.lap === 1 ? '' : '· '}${p.abs / 1000} km`, { direction: 'top' });
+    }).addTo(S.passLayer)
+     .bindTooltip(`${(p.abs / 1000).toFixed(1)} km &middot; lap ${p.lap}`, { direction: 'top' });
   });
 }
 
@@ -404,6 +408,13 @@ function wire() {
     $('#btnSetSpot').textContent = S.setSpotMode ? '… tap the map' : '📍 Tap map to set my spot';
     if (S.setSpotMode) closePanel();
   });
+  $('#btnDetect').addEventListener('click', detectFromPin);
+  $('#passInput').addEventListener('change', e => {
+    const list = e.target.value.split(',').map(x => parseFloat(x.trim()) * 1000)
+      .filter(x => !isNaN(x));
+    if (!list.length) { updatePanelInfo(); return; }
+    setPassMeters(list);
+  });
   $('#btnCopyCfg').addEventListener('click', () => {
     const cfg = {
       name: S.route.name, lapMeters: S.route.lapMeters, laps: S.route.laps,
@@ -420,40 +431,44 @@ function openPanel() { $('#panel').classList.remove('hidden'); $('#btnClose').cl
 function closePanel() { $('#panel').classList.add('hidden'); $('#btnClose').classList.add('hidden'); }
 
 function setSpectator(lat, lng) {
+  // The pin is cosmetic: the countdowns come from passMeters, which you control
+  // (= what you can actually see from where you stand, not a geometry guess).
   S.route.spectator = { lat, lng };
-  // re-detect passes from geometry
-  const pts = S.route.points, cum = S.route.cum;
-  const d = pts.map(p => hav(p, [lat, lng]));
-  const thresh = 120, hits = [];
-  for (let i = 0; i < d.length; i++) {
-    const l = i > 0 ? d[i - 1] : 1e18, r = i < d.length - 1 ? d[i + 1] : 1e18;
-    if (d[i] <= thresh && d[i] <= l && d[i] <= r) hits.push([cum[i], d[i]]);
-  }
-  const merged = [];
-  for (const [c, dd] of hits) {
-    if (merged.length && c - merged[merged.length - 1][0] < 120) {
-      if (dd < merged[merged.length - 1][1]) merged[merged.length - 1] = [c, dd];
-      continue;
-    }
-    merged.push([c, dd]);
-  }
-  S.route.passMeters = merged.map(([c]) => Math.round(c));
-  S.route.meta = S.route.meta || {};
-  S.route.meta.passDistancesFromSpectator = merged.map(([, dd]) => Math.round(dd));
-  S.layer.clearLayers();
-  drawRoute(); drawSpectator();
-  S.runners.forEach(r => { if (S.markers[r.id]) S.map.removeLayer(S.markers[r.id]); });
-  S.markers = {};
-  ensureMarkers();
+  drawSpectator();
   updatePanelInfo();
   render();
+}
+
+function setPassMeters(list) {
+  const lm = S.route.lapMeters;
+  S.route.passMeters = list.filter(x => x > 0 && x < lm).sort((a, b) => a - b);
+  redrawPassMarkers();
+  S.beeped = {};
+  updatePanelInfo();
+  render();
+}
+
+/** suggest pass distances from wherever the pin is sitting (geometry heuristic) */
+function detectFromPin() {
+  const { lat, lng } = S.route.spectator, pts = S.route.points, cum = S.route.cum;
+  const d = pts.map(p => hav(p, [lat, lng]));
+  const thresh = 130, hits = [];
+  for (let i = 0; i < d.length; i++) {
+    const l = i > 0 ? d[i - 1] : 1e18, r = i < d.length - 1 ? d[i + 1] : 1e18;
+    if (d[i] <= thresh && d[i] <= l && d[i] <= r) hits.push(cum[i]);
+  }
+  const merged = [];
+  for (const c of hits) if (!merged.length || c - merged[merged.length - 1] > 150) merged.push(c);
+  if (!merged.length) { alert('No pass found near the pin — move it onto the route.'); return; }
+  setPassMeters(merged.map(c => Math.round(c)));
 }
 
 function updatePanelInfo() {
   const sp = S.route.spectator;
   $('#specCoords').textContent = sp.lat.toFixed(5) + ', ' + sp.lng.toFixed(5);
-  $('#passInfo').textContent = S.route.passMeters.map(m => (m / 1000).toFixed(2) + ' km').join(' · ')
-    + '  (' + (S.route.meta?.passDistancesFromSpectator || []).join('/') + ' m off)';
+  $('#passInput').value = S.route.passMeters.map(m => (m / 1000).toFixed(1)).join(', ');
+  $('#passInfo').textContent = S.route.passMeters
+    .map(m => Math.round(hav(pointAt(m), [sp.lat, sp.lng])) + 'm').join(' / ') + ' from you';
 }
 
 /* ── loop ──────────────────────────────────────────────────── */

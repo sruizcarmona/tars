@@ -176,6 +176,9 @@ def main():
     ap.add_argument("--lap-meters", type=float, default=5000.0)
     ap.add_argument("--laps", type=int, default=2)
     ap.add_argument("--spectator", help="lat,lng — where you will stand")
+    ap.add_argument("--pass-meters",
+                    help="explicit pass distances in metres, comma separated "
+                         "(e.g. 1000,2800,4000). Skips geometry auto-detection.")
     ap.add_argument("--name", default=None)
     ap.add_argument("--pass-threshold", type=float, default=90.0)
     ap.add_argument("--synthetic", action="store_true")
@@ -209,10 +212,15 @@ def main():
     else:
         spectator = {"lat": pts[0][0], "lng": pts[0][1]}
 
-    passes = detect_passes(pts, cum, (spectator["lat"], spectator["lng"]),
-                           args.pass_threshold)
-    passes = snap_pass_to_loop_end(passes, lap_meters)
-    pass_meters = [round(c) for c, _ in passes]
+    if args.pass_meters:
+        pass_meters = [int(round(float(x))) for x in args.pass_meters.split(",") if x.strip()]
+        passes = [(pm, min(hav(p, (spectator["lat"], spectator["lng"]))
+                           for p in pts)) for pm in pass_meters]
+    else:
+        passes = detect_passes(pts, cum, (spectator["lat"], spectator["lng"]),
+                               args.pass_threshold)
+        passes = snap_pass_to_loop_end(passes, lap_meters)
+        pass_meters = [round(c) for c, _ in passes]
 
     data = {
         "name": name,

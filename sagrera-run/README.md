@@ -16,36 +16,58 @@ Live: <https://sruizcarmona.github.io/tars/sagrera-run/>
 - Beep on approach (45 s) and on arrival.
 - Optional **4:30 pacer** bubble.
 
+## The real route (wired in)
+
+`data/race-2024.gpx` — *46a Cursa de la Sagrera* (Wikiloc recording of the 2024
+edition, 741 pts, 9.997 km). It is the **full 10 km / 2-lap** trace; lap 2 starts
+at ~5,050 m, confirming a plain 5 km loop run twice.
+
+```bash
+python3 tools/gpx2json.py data/race-2024.gpx -o data/route.json \
+    --lap-meters 5000 --laps 2 \
+    --pass-meters 1000,2800,4000 \
+    --spectator 41.422566,2.191116 \
+    --name "46a Cursa de la Sagrera"
+python3 tools/make_preview.py           # data/preview-lap.png
+```
+
+Measured pass points on lap 1 (from the recorded geometry):
+
+| km | lat, lon |
+|---|---|
+| 1.0 | 41.422494, 2.191576 |
+| 2.8 | 41.422951, 2.190596 |
+| 4.0 | 41.422252, 2.191175 |
+
+The three are **~43–96 m apart** — i.e. you watch a ~100 m stretch of street, not
+one exact dot. So the app treats `passMeters` as the source of truth (editable in
+the ⚙️ panel) and the 📍 pin as a cosmetic label.
+
 ## Files
 
 | file | purpose |
 |---|---|
 | `index.html` / `app.js` / `style.css` | the app (vanilla JS + Leaflet from CDN) |
 | `data/route.json` | route geometry + cumulative metres + your spot |
+| `data/race-2024.gpx` | source GPS trace (both laps) |
+| `data/preview-lap.png` / `.svg` | static lap preview |
 | `tools/gpx2json.py` | converts a race GPX → `data/route.json` |
+| `tools/make_preview.py` | renders the PNG preview |
 
-## Swap in the real route
+## Swap in a different route
 
 ```bash
 cd sagrera-run
 python3 tools/gpx2json.py /path/to/race.gpx \
     -o data/route.json \
     --lap-meters 5000 --laps 2 \
+    --pass-meters 1000,2800,4000 \
     --spectator 41.42450,2.18600        # ← where you'll stand
 ```
 
-Don't know your exact coordinates? Skip `--spectator`, open the app, hit
-**⚙️ → 📍 Tap map to set my spot** and tap the map. The pass distances are
-re-detected from geometry live, and **copy config JSON** gives you the block to
-paste back into this README/roadmap.
-
-Then commit + push — Pages picks it up in ~30 s.
-
-### If the GPX is the full 10 km (both laps)
-`gpx2json.py` trims it to the first lap automatically and reports
-`trimmedToLap: true` in the JSON. If it *isn't* trimmed, the pass detector
-finds 6 passes instead of 3 and the countdown will be wrong — check the printed
-`passes/lap` line.
+Skip `--pass-meters` and the script auto-detects the passes from geometry
+(`--spectator` becomes the probe point). Full 10 km traces are trimmed to the
+first lap automatically (`trimmedToLap: true`).
 
 ## Using it on race day
 

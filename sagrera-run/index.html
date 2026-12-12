@@ -68,15 +68,20 @@
 
   <h3>Route</h3>
   <div class="row">
+    <span>Passes / lap (km)</span>
+    <input id="passInput" value="1.0, 2.8, 4.0" inputmode="decimal" style="width:132px">
+  </div>
+  <div class="row">
     <span>Spectator point</span>
     <code id="specCoords">—</code>
   </div>
   <div class="row">
-    <span>Passes / lap</span>
+    <span>Offsets</span>
     <code id="passInfo">—</code>
   </div>
   <div class="btns">
     <button id="btnSetSpot">📍 Tap map to set my spot</button>
+    <button id="btnDetect" class="ghost">auto-detect from spot</button>
     <button id="btnCopyCfg" class="ghost">copy config JSON</button>
   </div>
 

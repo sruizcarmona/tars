@@ -18,7 +18,7 @@ const DEFAULT_RUNNERS = [
   { id: 'carlos', name: 'Carlos', pace: '3:45', color: '#ff453a' },
   { id: 'rosa',   name: 'Rosa',   pace: '5:00', color: '#30d158' },
   { id: 'alba',   name: 'Alba',   pace: '5:10', color: '#0a84ff' },
-  { id: 'pacer',  name: 'Pacer',  pace: '4:30', color: '#ffd60a', pacer: true },
+  { id: 'pacer',  name: 'Pacer45', pace: '4:30', color: '#ffd60a', pacer: true },
 ];
 
 const S = {
@@ -188,11 +188,12 @@ function drawSpectator() {
 
 /* ── runner bubbles ────────────────────────────────────────── */
 function runnerIcon(r) {
+  // the pacer's name already carries its pace (Pacer45), so no second line
   return L.divIcon({
     className: '', iconSize: [0, 0], iconAnchor: [0, 0],
     html: `<div class="bubble ${r.pacer ? 'pacer' : ''}" style="--c:${r.color}">
              <span class="dot"></span>
-             <span class="lbl"><b class="bl">${esc(r.name)}</b><i class="bp">${esc(r.pace)}</i></span>
+             <span class="lbl"><b class="bl">${esc(r.name)}</b>${r.pacer ? '' : `<i class="bp">${esc(r.pace)}</i>`}</span>
            </div>`
   });
 }
@@ -386,6 +387,8 @@ async function boot() {
   const saved = loadState();
   S.runners = (saved && saved.runners && saved.runners.length) ? saved.runners : JSON.parse(JSON.stringify(DEFAULT_RUNNERS));
   S.runners.forEach(r => { if (!r.id) r.id = uid(); });
+  // migrate state saved before the pacer was renamed
+  S.runners.forEach(r => { if (r.pacer && !/45/.test(r.name)) r.name = 'Pacer45'; });
   if (saved) {
     S.startMs = saved.startMs; S.running = saved.running; S.pausedAt = saved.pausedAt;
     S.speed = saved.speed || 1; S.sound = saved.sound !== false; S.darkTiles = saved.darkTiles !== false;

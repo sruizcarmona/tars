@@ -86,17 +86,14 @@ body.tiles-dark .leaflet-container { background: #0d1117; }
   position: absolute; left: 0; top: 0;
   transform: translate(var(--dx, 21px), calc(-50% + var(--dy, 0px)));
   display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
-  transition: transform .07s linear;
 }
-.bubble .lbl::before {            /* connector line */
-  content: ''; position: absolute; left: -14px; top: 50%; width: 11px; height: 2px;
-  background: var(--c); opacity: .9; transform: translateY(-50%);
+/* dynamic leader: drawn in JS from the dot to the label's actual left edge */
+.bubble .lead {
+  position: absolute; left: 0; top: 0; width: 1px; height: 1px;
+  overflow: visible; pointer-events: none;
 }
-.bubble .lbl::after {             /* arrow head, pointing back at the dot */
-  content: ''; position: absolute; left: -1px; top: 50%;
-  border: 5px solid transparent; border-right-color: var(--c);
-  transform: translate(-100%, -50%);
-}
+.bubble .lead line { stroke: var(--c); stroke-width: 2; stroke-linecap: round; }
+.bubble .lead polygon { fill: var(--c); }
 .bubble .bl {
   font-size: 11px; font-weight: 800; color: #000; background: var(--c);
   padding: 2px 8px; border-radius: 9px;

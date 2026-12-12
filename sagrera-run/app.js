@@ -151,6 +151,8 @@ function drawSpot() {
 /** Place each runner's label to the RIGHT of its dot, connected by a small arrow.
     Labels are only nudged up/down (from the dot's line) when they'd actually
     collide — e.g. all four on the gun line at 0:00. items: [{el,p,w,h,step}] */
+const LBL_DX = 21;   // label sits this far right of the dot
+
 function spread(items) {
   const placed = [];
   items.forEach(it => {
@@ -165,7 +167,28 @@ function spread(items) {
     }
     placed.push({ p: it.p, dy });
     it.el.style.setProperty('--dy', dy + 'px');
+    drawLeader(it.el, LBL_DX, dy);
   });
+}
+
+/* Draw the connector as a real line from the dot (0,0) to wherever the label
+   actually ended up — so it stays attached even when the label is nudged. */
+function drawLeader(bub, dx, dy) {
+  const svg = bub.querySelector('.lead');
+  if (!svg) return;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len, uy = dy / len;
+  const r0 = 8;                       // start just outside the dot + its halo
+  const sx = ux * r0, sy = uy * r0;
+  const ex = dx - ux * 2, ey = dy - uy * 2;
+  const bx = sx + ux * 10, by = sy + uy * 10;  // arrowhead base
+  const hw = 4;
+  const px = -uy, py = ux;            // perpendicular of the direction
+  svg.innerHTML =
+    `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}"/>` +
+    `<polygon points="${sx.toFixed(1)},${sy.toFixed(1)} ` +
+    `${(bx + px * hw).toFixed(1)},${(by + py * hw).toFixed(1)} ` +
+    `${(bx - px * hw).toFixed(1)},${(by - py * hw).toFixed(1)}"/>`;
 }
 
 /* ── runner bubbles ────────────────────────────────────────── */
@@ -174,6 +197,7 @@ function runnerIcon(r) {
   return L.divIcon({
     className: '', iconSize: [0, 0], iconAnchor: [0, 0],
     html: `<div class="bubble ${r.pacer ? 'pacer' : ''}" style="--c:${r.color}">
+             <svg class="lead" width="1" height="1"></svg>
              <span class="dot"></span>
              <span class="lbl"><b class="bl">${esc(r.name)}</b>${r.pacer ? '' : `<i class="bp">${esc(r.pace)}</i>`}</span>
            </div>`
@@ -232,7 +256,7 @@ function render() {
     m.setLatLng(ll);
     const bub = m.getElement() && m.getElement().firstElementChild;
     if (bub) rItems.push({ el: bub, p: S.map.latLngToLayerPoint(ll),
-                           w: 84, h: 38, step: 38 });
+                           w: 84, h: 36, step: 36 });
   });
   spread(rItems);
 

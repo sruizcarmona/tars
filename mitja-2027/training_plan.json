@@ -1,0 +1,258 @@
+{
+  "athlete": {
+    "name": "La Mitja",
+    "weight_kg": 54,
+    "height_cm": 170,
+    "age": 38,
+    "race_date": "2027-01-24",
+    "race_start": "09:00",
+    "goal_time": "1:59:35",
+    "goal_pace": "5:41 /km",
+    "benchmarks": {
+      "10k_pb": "49:00",
+      "predicted_half_from_10k": "1:48:00",
+      "comfortable_long_run": "12 km",
+      "buffer_on_goal": "~12 min"
+    }
+  },
+
+  "paces": [
+    { "label": "Easy / long run", "value": "6:20 – 6:45 /km", "note": "The most important number here. It will feel too slow. That is correct." },
+    { "label": "Tempo / threshold", "value": "5:10 – 5:25 /km", "note": "Comfortably hard. You can speak in short sentences, not paragraphs." },
+    { "label": "Race pace", "value": "5:41 /km", "note": "The target. Practise it, do not race it in training." },
+    { "label": "1 km intervals", "value": "4:50 – 5:00 /km", "note": "Speed maintenance only. Never the priority in this plan." }
+  ],
+
+  "phases": [
+    {
+      "id": "phase1",
+      "name": "Phase 1 · Holidays",
+      "date_range": "Dec 28 – Jan 7",
+      "focus": "More time available, so more runs. Every other day. Nothing heroic — this is base and habit."
+    },
+    {
+      "id": "phase2",
+      "name": "Phase 2 · Two runs a week",
+      "date_range": "Jan 9 – Jan 21",
+      "focus": "The squeeze. The long run is never skipped; the quality session is the one that gets cut."
+    },
+    {
+      "id": "raceweek",
+      "name": "Race week",
+      "date_range": "Jan 23 – Jan 24",
+      "focus": "Sharpen, then stop. Legs should feel almost restless by Sunday."
+    }
+  ],
+
+  "sessions": [
+    {
+      "id": "20261228-easy45",
+      "date": "2026-12-28",
+      "phase": "phase1",
+      "type": "Easy",
+      "title": "Easy 45 min",
+      "detail": "45 minutes continuous at 6:30/km. Conversational the whole way — if you can't hold a sentence, you're going too fast.",
+      "target_pace": "6:30 /km",
+      "target_pace_sec": 390,
+      "duration_min": 45,
+      "distance_km": null,
+      "priority": "normal",
+      "why": null
+    },
+    {
+      "id": "20261230-tempo20",
+      "date": "2026-12-30",
+      "phase": "phase1",
+      "type": "Tempo",
+      "title": "Tempo 20 min",
+      "detail": "15 min warm-up easy → 20 min at 5:20/km → 10 min cool-down. The 20 minutes should feel controlled, not desperate.",
+      "target_pace": "5:20 /km",
+      "target_pace_sec": 320,
+      "duration_min": 45,
+      "distance_km": null,
+      "priority": "normal",
+      "why": "First taste of sustained effort. It sets the ceiling above race pace."
+    },
+    {
+      "id": "20270101-easy40",
+      "date": "2027-01-01",
+      "phase": "phase1",
+      "type": "Easy",
+      "title": "Easy 40 min",
+      "detail": "40 minutes at 6:30/km. Fully relaxed. New Year's Day jog — no watch-watching.",
+      "target_pace": "6:30 /km",
+      "target_pace_sec": 390,
+      "duration_min": 40,
+      "distance_km": null,
+      "priority": "normal",
+      "why": null
+    },
+    {
+      "id": "20270103-long14",
+      "date": "2027-01-03",
+      "phase": "phase1",
+      "type": "Long",
+      "title": "Long run 14 km",
+      "detail": "14 km fully easy at 6:30/km. Time on feet, not a workout. Walk 60 seconds if you need to — the distance is the point.",
+      "target_pace": "6:30 /km",
+      "target_pace_sec": 390,
+      "duration_min": null,
+      "distance_km": 14,
+      "priority": "key",
+      "why": "First proper long run of the block. Coming from a comfortable 12 km, this is the safe first step up."
+    },
+    {
+      "id": "20270105-intervals",
+      "date": "2027-01-05",
+      "phase": "phase1",
+      "type": "Intervals",
+      "title": "6 × 1000 m",
+      "detail": "15 min warm-up → 6 × 1000 m at 4:55/km with 90 s easy jog between → 10 min cool-down.",
+      "target_pace": "4:55 /km",
+      "target_pace_sec": 295,
+      "duration_min": null,
+      "distance_km": null,
+      "priority": "normal",
+      "why": "Keeps the top end sharp while the long runs build endurance. Low priority — skip before the long run."
+    },
+    {
+      "id": "20270107-easy35",
+      "date": "2027-01-07",
+      "phase": "phase1",
+      "type": "Easy",
+      "title": "Easy 35 min",
+      "detail": "35 minutes at 6:30/km. Deliberately short — the next run is the peak of the whole plan, and you want fresh legs for it.",
+      "target_pace": "6:30 /km",
+      "target_pace_sec": 390,
+      "duration_min": 35,
+      "distance_km": null,
+      "priority": "normal",
+      "why": null
+    },
+    {
+      "id": "20270109-long16",
+      "date": "2027-01-09",
+      "phase": "phase2",
+      "type": "Long",
+      "title": "LONG RUN 16 km — PEAK",
+      "detail": "16 km fully easy at 6:30/km. This is the peak session of the plan. After this, everything is downhill. Do not race it.",
+      "target_pace": "6:30 /km",
+      "target_pace_sec": 390,
+      "duration_min": null,
+      "distance_km": 16,
+      "priority": "key",
+      "why": "The single most important run in the plan. 16 km easy, on top of a 49-min 10k, is enough to race 21.1 km. A long run does not need to reach 21 km."
+    },
+    {
+      "id": "20270114-tempo30",
+      "date": "2027-01-14",
+      "phase": "phase2",
+      "type": "Tempo",
+      "title": "Tempo 30 min",
+      "detail": "15 min warm-up → 30 min at 5:35/km → 10 min cool-down. Deliberately just under race pace.",
+      "target_pace": "5:35 /km",
+      "target_pace_sec": 335,
+      "duration_min": 55,
+      "distance_km": null,
+      "priority": "key",
+      "why": "Teaches the legs what 5:41 feels like without redlining. If you can hold 30 min at 5:35, race pace is genuinely comfortable."
+    },
+    {
+      "id": "20270117-dress",
+      "date": "2027-01-17",
+      "phase": "phase2",
+      "type": "Long",
+      "title": "Long run 13 km — dress rehearsal",
+      "detail": "8 km easy at 6:30/km, then the last 5 km at 5:41/km. Full race kit, race shoes, real gels, real timing. One week out, so this is 13 km precisely because of that.",
+      "target_pace": "5:41 /km",
+      "target_pace_sec": 341,
+      "duration_min": null,
+      "distance_km": 13,
+      "priority": "key",
+      "why": "Not a fitness builder — a rehearsal. It tests pacing, gels, and kit. Anything untested on race day is a risk, so test it here."
+    },
+    {
+      "id": "20270121-sharp",
+      "date": "2027-01-21",
+      "phase": "phase2",
+      "type": "Intervals",
+      "title": "Sharpener 4 × 1 km",
+      "detail": "15 min warm-up → 4 × 1 km at 5:41/km with 2 min easy jog between → 10 min cool-down. Short and controlled.",
+      "target_pace": "5:41 /km",
+      "target_pace_sec": 341,
+      "duration_min": null,
+      "distance_km": null,
+      "priority": "normal",
+      "why": "Keeps the legs awake during taper without adding fatigue."
+    },
+    {
+      "id": "20270123-shake",
+      "date": "2027-01-23",
+      "phase": "raceweek",
+      "type": "Strides",
+      "title": "Shakeout + strides",
+      "detail": "20 min very easy, then 6 × 100 m strides at race effort (fast but relaxed, full recovery between). Or take the full day off — both are fine.",
+      "target_pace": "Easy + strides",
+      "target_pace_sec": null,
+      "duration_min": 25,
+      "distance_km": null,
+      "priority": "normal",
+      "why": null
+    },
+    {
+      "id": "20270124-race",
+      "date": "2027-01-24",
+      "phase": "raceweek",
+      "type": "Race",
+      "title": "LA MITJA — race day",
+      "detail": "21.1 km. Target 1:59:35 at 5:41/km. First 5 km at 5:50 — deliberately slow. Trust it.",
+      "target_pace": "5:41 /km",
+      "target_pace_sec": 341,
+      "duration_min": null,
+      "distance_km": 21.1,
+      "priority": "key",
+      "why": null
+    }
+  ],
+
+  "race_day": {
+    "pacing_splits": [
+      { "segment": "km 0 – 5", "pace": "5:50 /km", "note": "Deliberately held back. This is the whole race." },
+      { "segment": "km 5 – 16", "pace": "5:40 /km", "note": "Settle in. Even, boring, controlled." },
+      { "segment": "km 16 – 21.1", "pace": "5:30 /km", "note": "Push. Negative split." }
+    ],
+    "pacing_note": "Even splitting at 5:41 across 21.1 km = 1:59:35. That is a thin margin — which is exactly why the first 5 km must be slow. Going out at 5:15 costs the race at km 17.",
+    "breakfast": {
+      "title": "3 hours before the start (~96 g carbs, ~480 kcal)",
+      "items": [
+        "80 g dry rolled oats — 53 g carbs, ~310 kcal",
+        "1 medium banana (118 g) — 27 g carbs, ~105 kcal",
+        "20 g honey — 16 g carbs, ~65 kcal",
+        "Water"
+      ],
+      "note": "Test this exact breakfast before the Jan 17 long run. Never for the first time on race day. Low fibre, low fat, on purpose."
+    },
+    "during": [
+      "Gel at 45 min",
+      "Gel at 75 min",
+      "Caffeine at ~90 min (only if you already use it)",
+      "Water at every aid station"
+    ],
+    "checklist": [
+      "Breakfast 3 h before, tested in advance",
+      "Gels ×2 (+ caffeine if used) — taped or in pockets, not loose",
+      "Bottle, or know the aid-station layout",
+      "Kit and shoes worn on the Jan 17 rehearsal",
+      "Vaseline / anti-chafe, plasters, hair ties",
+      "Start slow. 5:50 for the first 5 km. Trust it."
+    ]
+  },
+
+  "nutrition": {
+    "note": "Background reference, not a task list.",
+    "tdee": "~2,100–2,200 kcal/day — hit it or slightly exceed it in weeks 3 and 4",
+    "daily": "Protein 80–85 g · Carbs 250–300 g (320–350 g on hard days) · Fat 60–70 g",
+    "race_week": "Jan 21–23: 2–3 days at 325–430 g carbs/day. Same meals, double the starch. Protein unchanged, cut fat to make room.",
+    "flag": "BMI 18.7 — bottom of normal. Eat, don't diet. Flat legs and slow recovery usually mean under-eating, not under-training."
+  }
+}

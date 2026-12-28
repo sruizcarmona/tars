@@ -1,0 +1,291 @@
+{
+  "athlete": {
+    "name": "Sergio",
+    "weight_kg": 80,
+    "height_cm": 183,
+    "age": 35,
+    "race_date": "2027-01-24",
+    "race_start": "10:30",
+    "goal_time": "1:24:24",
+    "goal_pace": "4:00 /km",
+    "b_goal": "~1:27 on this course",
+    "benchmarks": {
+      "10k_pb": "38:30 (Dec 2026)",
+      "vdot": "~60",
+      "predicted_half_flat": "1:24:57",
+      "course_penalty": "~1:40 vs flat",
+      "sub_4min_equivalent": "flat 3:53 /km"
+    }
+  },
+
+  "paces": [
+    { "label": "Easy / recovery", "value": "5:10 – 5:30 /km", "note": "Conversational the whole way. If you cannot speak a sentence, you are going too fast." },
+    { "label": "Steady (long runs)", "value": "4:45 – 5:00 /km", "note": "Time on feet, on hills. Not a workout." },
+    { "label": "Threshold / tempo", "value": "3:57 – 4:05 /km", "note": "Comfortably hard. Short sentences, not paragraphs. This is your race effort." },
+    { "label": "Goal race pace (flat-equivalent)", "value": "4:00 /km", "note": "On this course it translates to 4:12 up, 3:36 down." },
+    { "label": "Hill reps", "value": "90 s hard, by effort", "note": "Same effort every rep. Jog down for recovery. Do not watch the pace." },
+    { "label": "1 km reps", "value": "3:42 – 3:50 /km", "note": "Speed maintenance only. Never the priority in this block." }
+  ],
+
+  "course": {
+    "name": "La Mitja de Granollers",
+    "distance_km": 21.0975,
+    "gain_m": 180,
+    "net_m": 0,
+    "summary": "One long climb for 11.3 km, four short ramps, then a fast descent home. Net zero but it runs ~1:40 slower than flat.",
+    "segments": [
+      { "seg": "km 0 – 11.3", "terrain": "Steady climb (+1.6%)", "gear": "A — 4:12 /km" },
+      { "seg": "km 11.3 – 16.7", "terrain": "Rolling + 4 ramps (km 13.2, 14.2, 15.3, 15.9)", "gear": "B — 3:54 /km" },
+      { "seg": "km 16.7 – 21.1", "terrain": "Downhill to the line", "gear": "C — 3:36 /km" }
+    ],
+    "aid_stations": "km 5, 9 and 15 — the km 15 station sits on a ramp.",
+    "start": "10:30 (the 10k and Quart start at 9:30)",
+    "hazards": "Speed bumps (badenes): a nasty one at km 2.3 (Can Monich roundabout) and ~10 through Camí de Can Pep, km 6–8."
+  },
+
+  "phases": [
+    {
+      "id": "phase1",
+      "name": "Phase 1 · Three runs a week",
+      "date_range": "Dec 28 – Jan 11",
+      "focus": "Habit plus the two things this course demands: uphill strength and threshold volume. Cycling carries the easy aerobic load so your legs stay fresh."
+    },
+    {
+      "id": "phase2",
+      "name": "Phase 2 · Two runs a week",
+      "date_range": "Jan 12 – Jan 24",
+      "focus": "The squeeze. Two sessions must do everything. The long run is never skipped; the sharpener is the one that gets cut."
+    }
+  ],
+
+  "sessions": [
+    {
+      "id": "20261228-easy45",
+      "date": "2026-12-28",
+      "phase": "phase1",
+      "type": "Easy",
+      "title": "Easy 45 min + strides",
+      "detail": "45 minutes at 5:15/km, then 6 × 100 m strides (fast but relaxed, full recovery). Shake out the 10k legs.",
+      "target_pace": "5:15 /km",
+      "target_pace_sec": 315,
+      "duration_min": 48,
+      "distance_km": null,
+      "priority": "normal",
+      "why": null
+    },
+    {
+      "id": "20261230-hills",
+      "date": "2026-12-30",
+      "phase": "phase1",
+      "type": "Hills",
+      "title": "Hill reps 8 × 90 s",
+      "detail": "15 min warm-up → 8 × 90 s hard uphill, jog down for recovery → 10 min cool-down. Same effort every rep, no pace-watching.",
+      "target_pace": "90 s hard, by effort",
+      "target_pace_sec": null,
+      "duration_min": null,
+      "distance_km": null,
+      "priority": "key",
+      "why": "This course climbs for 11 km. Hill reps build the specific strength to hold form on the way out without going anaerobic."
+    },
+    {
+      "id": "20270101-bike",
+      "date": "2027-01-01",
+      "phase": "phase1",
+      "type": "Cross",
+      "title": "Bike 60 min steady",
+      "detail": "60 minutes steady Zone 2. Easy gear, high cadence. This is aerobic volume that costs your legs nothing.",
+      "target_pace": "Zone 2, conversational",
+      "target_pace_sec": null,
+      "duration_min": 60,
+      "distance_km": null,
+      "priority": "normal",
+      "why": "You only run two-to-three times a week. The bike is where the extra aerobic fitness comes from without beating up your legs."
+    },
+    {
+      "id": "20270103-long14",
+      "date": "2027-01-03",
+      "phase": "phase1",
+      "type": "Long",
+      "title": "Long run 14 km (hilly)",
+      "detail": "14 km at 4:55/km on the hilliest route you can find — ideally a steady climb then back down, like the race. Time on feet is the point.",
+      "target_pace": "4:55 /km",
+      "target_pace_sec": 295,
+      "duration_min": null,
+      "distance_km": 14,
+      "priority": "key",
+      "why": "The single most important run in the block. Coming from a 14 km comfortable, this is the safe step."
+    },
+    {
+      "id": "20270105-easy40",
+      "date": "2027-01-05",
+      "phase": "phase1",
+      "type": "Easy",
+      "title": "Easy 40 min",
+      "detail": "40 minutes at 5:15/km. Fully relaxed. Legs should feel better at the end than the start.",
+      "target_pace": "5:15 /km",
+      "target_pace_sec": 315,
+      "duration_min": 40,
+      "distance_km": null,
+      "priority": "normal",
+      "why": null
+    },
+    {
+      "id": "20270107-threshold",
+      "date": "2027-01-07",
+      "phase": "phase1",
+      "type": "Tempo",
+      "title": "Threshold 2 × 5 km",
+      "detail": "15 min warm-up → 2 × 5 km at 4:00/km with 2 min easy jog between → 10 min cool-down. Ten minutes of quality at race effort.",
+      "target_pace": "4:00 /km",
+      "target_pace_sec": 240,
+      "duration_min": null,
+      "distance_km": null,
+      "priority": "key",
+      "why": "Replaces the old 25-min tempo. Two long blocks at goal pace is specific endurance — the exact quality the half demands."
+    },
+    {
+      "id": "20270108-bike",
+      "date": "2027-01-08",
+      "phase": "phase1",
+      "type": "Cross",
+      "title": "Bike 60–75 min steady",
+      "detail": "60–75 min steady Zone 2. Optional — do it if the legs feel good, skip it if they do not.",
+      "target_pace": "Zone 2",
+      "target_pace_sec": null,
+      "duration_min": 70,
+      "distance_km": null,
+      "priority": "normal",
+      "why": null
+    },
+    {
+      "id": "20270110-long16",
+      "date": "2027-01-10",
+      "phase": "phase1",
+      "type": "Long",
+      "title": "LONG RUN 16 km — PEAK",
+      "detail": "16 km at 4:50/km, hilly. This is the peak session of the whole block. After this, everything is downhill. Do not race it.",
+      "target_pace": "4:50 /km",
+      "target_pace_sec": 290,
+      "duration_min": null,
+      "distance_km": 16,
+      "priority": "key",
+      "why": "The most important run here. Sixteen easy kilometres on top of a 38-min 10k is enough to race 21.1 km on this course."
+    },
+    {
+      "id": "20270114-hills",
+      "date": "2027-01-14",
+      "phase": "phase2",
+      "type": "Hills",
+      "title": "Hill reps 10 × 90 s",
+      "detail": "15 min warm-up → 10 × 90 s hard uphill, jog down → 10 min cool-down. The last hard strength session before race day.",
+      "target_pace": "90 s hard, by effort",
+      "target_pace_sec": null,
+      "duration_min": null,
+      "distance_km": null,
+      "priority": "key",
+      "why": "Race-shaped strength, two weeks out. Directly rehearses the 11 km climb."
+    },
+    {
+      "id": "20270118-dress",
+      "date": "2027-01-18",
+      "phase": "phase2",
+      "type": "Long",
+      "title": "Long run 14 km — dress rehearsal",
+      "detail": "9 km easy, then the last 5 km at 3:40/km on a descent. Full race kit, race shoes, real gels, real timing. One week out — 14 km precisely because of that.",
+      "target_pace": "3:40 /km on the descent",
+      "target_pace_sec": 220,
+      "duration_min": null,
+      "distance_km": 14,
+      "priority": "key",
+      "why": "Not a fitness builder — a rehearsal. It tests downhill pacing, gels and kit. Test the race breakfast before this one."
+    },
+    {
+      "id": "20270121-sharp",
+      "date": "2027-01-21",
+      "phase": "phase2",
+      "type": "Intervals",
+      "title": "Sharpener 4 × 1 km",
+      "detail": "15 min warm-up → 4 × 1 km at 4:00/km with 2 min easy jog between → 10 min cool-down. Short and controlled.",
+      "target_pace": "4:00 /km",
+      "target_pace_sec": 240,
+      "duration_min": null,
+      "distance_km": null,
+      "priority": "normal",
+      "why": "Keeps the legs awake during the taper without adding fatigue."
+    },
+    {
+      "id": "20270124-race",
+      "date": "2027-01-24",
+      "phase": "phase2",
+      "type": "Race",
+      "title": "LA MITJA — race day",
+      "detail": "21.1 km. Three gears: 4:12 up (km 0–11.3), 3:54 rolling (km 11.3–16.7), 3:36 down (km 16.7–21.1). Target 1:24:24.",
+      "target_pace": "4:00 /km avg",
+      "target_pace_sec": 240,
+      "duration_min": null,
+      "distance_km": 21.1,
+      "priority": "key",
+      "why": null
+    }
+  ],
+
+  "race_day": {
+    "pacing_splits": [
+      { "segment": "km 0 – 11.3 · the climb", "pace": "4:12 /km", "note": "Gear A. Do not fight the hill. Start climbing immediately — the first km is uphill, so go out slow." },
+      { "segment": "km 11.3 – 16.7 · rolling + 4 ramps", "pace": "3:54 /km", "note": "Gear B. Fast, but keep margin for the ramps at km 13.2, 14.2, 15.3, 15.9." },
+      { "segment": "km 16.7 – 21.1 · descent", "pace": "3:36 /km", "note": "Gear C. This is where you win it. Empty the tank." }
+    ],
+    "pacing_note": "Three gears total ≈ 1:24:22. This course runs ~1:40 slower than flat, so sub-4:00/km here equals flat 3:53/km — a genuine stretch. Even effort, not even pace.",
+    "breakfast": {
+      "title": "3 hours before the 10:30 start (07:30) — ~130 g carbs",
+      "items": [
+        "80 g dry rolled oats — 53 g carbs, ~310 kcal",
+        "1 large banana (130 g) — 30 g carbs, ~115 kcal",
+        "30 g honey — 24 g carbs, ~95 kcal",
+        "250 ml orange juice — 26 g carbs, ~110 kcal",
+        "Water"
+      ],
+      "note": "Test this exact breakfast before the Jan 18 rehearsal. Never for the first time on race day. Low fibre, low fat, on purpose."
+    },
+    "during": [
+      "Gel at 40 min (roughly km 9-10)",
+      "Gel at 70 min (roughly km 16-17)",
+      "Caffeine ~50 min in — only if you already use it",
+      "Water at km 5, 9 and 15 (the km 15 station is on a ramp — grab and go)"
+    ],
+    "checklist": [
+      "Race starts at 10:30 — breakfast at 07:30, tested in advance",
+      "Gels ×2 (+ caffeine if used) — taped or in pockets, not loose",
+      "Know the aid stations: km 5, 9, 15",
+      "Kit and shoes worn on the Jan 18 rehearsal",
+      "Vaseline / anti-chafe, plasters, hair ties",
+      "Start slow. First km is uphill — 4:15, not 3:45. Trust it."
+    ]
+  },
+
+  "strategy": [
+    "The race starts climbing. The first kilometre is uphill — go out at 4:15, not 3:45. Going out fast on this course costs you at km 16.",
+    "Bank nothing on the climb. Even effort, not even pace — 4:12/km up is the same effort as 4:00/km on the flat.",
+    "The four ramps (km 13.2, 14.2, 15.3, 15.9) are where races die. Shorten your stride, hold the effort, do not surge over them.",
+    "Aid stations at km 5, 9 and 15. The km 15 one is on a ramp — grab your cup and keep moving, do not stop.",
+    "km 16.7 onward is downhill to the line. This is where you win it. The last ~3 km is a dead-straight run-in — split it in three and lift each one.",
+    "Watch the speed bumps (badenes): a nasty one at km 2.3 after the Can Monich roundabout, and about ten through Camí de Can Pep (km 6–8). Toe-up, eyes down.",
+    "A realistic B-goal on this course is ~1:27. If the wheels come off on the climb, protect that — do not blow up chasing 1:24 on a bad day."
+  ],
+
+  "nutrition": {
+    "note": "Background reference, not a task list.",
+    "tips": [
+      "You are fuel-limited, not weight-limited. BMI 23.9 — do not diet into this race.",
+      "Carbs are the priority on run days. 4–6 g per kg (320–480 g) — starch at every meal.",
+      "Protein 130–145 g/day (1.6–1.8 g/kg). Spread it across 4 meals, not one.",
+      "Carb-load 2 days out (Jan 21–23). Do not add food volume — swap fat for starch to make room.",
+      "Caffeine is a legal performance gain: ~3 mg/kg (about 240 mg) 45–60 min before the start. Test it on Jan 18 first.",
+      "Hydration: pale-yellow urine is the target. On race morning, 400–500 ml in the 2 hours before the start."
+    ],
+    "tdee": "~3,000–3,400 kcal/day (BMR 1,774 × activity)",
+    "daily": "Protein 130–145 g · Carbs 350–450 g on run days · Fat 60–90 g",
+    "race_week": "Jan 21–23: 2 days at 550–650 g carbs/day. Same meals, double the starch. Cut fat to make room.",
+    "flag": "Do not arrive under-fuelled. Flat legs and a dead last 5 km usually mean under-eating, not under-training."
+  }
+}

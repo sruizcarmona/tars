@@ -8,10 +8,11 @@
     "race_start": "10:30",
     "goal_time": "1:24:24",
     "goal_pace": "4:00 /km",
-    "b_goal": "~1:27 on this course",
+    "b_goal": "beat 1:26 (PR floor)",
     "benchmarks": {
       "10k_pb": "38:30 (Dec 2026)",
       "vdot": "~60",
+      "course_pb_2026": "1:26:00 (underprepared)",
       "predicted_half_flat": "1:24:57",
       "course_penalty": "~1:40 vs flat",
       "sub_4min_equivalent": "flat 3:53 /km"
@@ -270,7 +271,7 @@
     "Aid stations at km 5, 9 and 15. The km 15 one is on a ramp — grab your cup and keep moving, do not stop.",
     "km 16.7 onward is downhill to the line. This is where you win it. The last ~3 km is a dead-straight run-in — split it in three and lift each one.",
     "Watch the speed bumps (badenes): a nasty one at km 2.3 after the Can Monich roundabout, and about ten through Camí de Can Pep (km 6–8). Toe-up, eyes down.",
-    "A realistic B-goal on this course is ~1:27. If the wheels come off on the climb, protect that — do not blow up chasing 1:24 on a bad day."
+    "You ran 1:26:00 on this exact course last year, underprepared — so sub-1:24:24 is realistic, not fantasy: it is 1:40 off a result you already own. If the climb goes wrong, a PR under 1:26 is still a good day — do not blow up chasing time on a bad day."
   ],
 
   "nutrition": {
